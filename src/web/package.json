@@ -9,17 +9,20 @@
     "typecheck": "vue-tsc -b --noEmit"
   },
   "dependencies": {
-    "@vue-fastify-starter/shared": "1.0.0",
     "@primeuix/themes": "2.0.3",
+    "@vue-fastify-starter/shared": "1.0.0",
+    "better-auth": "1.6.26",
+    "primeicons": "7.0.0",
     "primevue": "4.5.5",
-    "vue": "3.5.38"
+    "vue": "3.5.41",
+    "vue-router": "4.6.3"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.3.1",
-    "@vitejs/plugin-vue": "6.0.7",
-    "tailwindcss": "4.3.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@vitejs/plugin-vue": "6.0.8",
+    "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "vite": "8.0.16",
-    "vue-tsc": "3.3.5"
+    "vite": "8.2.1",
+    "vue-tsc": "3.3.9"
   }
 }

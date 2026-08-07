@@ -1,45 +1,70 @@
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
-import {
-  createTodoSchema,
-  todoListSchema,
-  todoSchema,
-} from '@vue-fastify-starter/shared';
-import { desc } from 'drizzle-orm';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import Fastify from 'fastify';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+} from 'fastify-type-provider-zod';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { db } from './db/index.js';
-import { todos } from './db/schema.js';
+import { createAuth } from './auth.js';
+import type { Env } from './config.js';
+import type { Database } from './db/index.js';
+import { healthRoutes } from './modules/health/health.routes.js';
+import { todosRoutes } from './modules/todos/todos.routes.js';
+import { authPlugin } from './plugins/auth.js';
+import { registerErrorHandler } from './plugins/error-handler.js';
+import type { FastifyZodInstance } from './types.js';
 
-export function buildApp() {
-  const app = Fastify({ logger: true });
+export interface BuildAppOptions {
+  env: Env;
+  db: Database;
+}
 
-  void app.register(cors, {
-    origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
+/**
+ * Composes the application without listening on a port, so tests can drive it
+ * through `app.inject()`.
+ */
+export async function buildApp({
+  env,
+  db,
+}: BuildAppOptions): Promise<FastifyZodInstance> {
+  const app = Fastify({
+    logger: { level: env.LOG_LEVEL },
+  }).withTypeProvider<ZodTypeProvider>();
+
+  // Route schemas are Zod, both for validation and for serialisation.
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  registerErrorHandler(app);
+
+  app.decorate('db', db);
+
+  await app.register(cors, {
+    origin: env.WEB_ORIGIN,
+    credentials: true,
   });
+  await app.register(cookie);
 
-  app.get('/health', async () => ({ status: 'ok' }));
-
-  app.get('/api/todos', async () => {
-    const rows = await db.select().from(todos).orderBy(desc(todos.id));
-    return todoListSchema.parse(rows);
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: 'Vue Fastify Starter API',
+        version: '1.0.0',
+      },
+    },
+    transform: jsonSchemaTransform,
   });
+  await app.register(swaggerUi, { routePrefix: '/docs' });
 
-  app.post('/api/todos', async (request, reply) => {
-    const parsed = createTodoSchema.safeParse(request.body);
-    if (!parsed.success) {
-      return reply.code(400).send({
-        message: 'Invalid request body',
-        issues: parsed.error.issues,
-      });
-    }
+  await app.register(authPlugin(createAuth(db, env)));
 
-    const [created] = await db
-      .insert(todos)
-      .values({ title: parsed.data.title, createdAt: new Date().toISOString() })
-      .returning();
-
-    return reply.code(201).send(todoSchema.parse(created));
-  });
+  await app.register(healthRoutes);
+  await app.register(todosRoutes);
 
   return app;
 }

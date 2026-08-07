@@ -5,15 +5,30 @@ import { fileURLToPath } from 'node:url';
 
 import * as schema from './schema.js';
 
-const sqlite = new Database(process.env.DATABASE_URL ?? './data.db');
-sqlite.pragma('journal_mode = WAL');
+export type Database = ReturnType<typeof createDatabase>['db'];
 
-export const db = drizzle(sqlite, { schema });
+export const migrationsFolder = fileURLToPath(
+  new URL('../../drizzle', import.meta.url),
+);
 
-migrate(db, {
-  migrationsFolder: fileURLToPath(new URL('../../drizzle', import.meta.url)),
-});
+/**
+ * Creates an isolated database handle. Migrations are *not* run here — call
+ * `runMigrations` explicitly so that importing this module never writes to disk
+ * (which would make tests and tooling imports destructive).
+ */
+export function createDatabase(url: string) {
+  const sqlite = new Database(url);
+  sqlite.pragma('journal_mode = WAL');
+  sqlite.pragma('foreign_keys = ON');
 
-export function closeDatabase() {
-  sqlite.close();
+  const db = drizzle(sqlite, { schema });
+
+  return {
+    db,
+    close: () => sqlite.close(),
+  };
+}
+
+export function runMigrations(db: Database): void {
+  migrate(db, { migrationsFolder });
 }

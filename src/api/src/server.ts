@@ -1,7 +1,13 @@
 import { buildApp } from './app.js';
-import { closeDatabase } from './db/index.js';
+import { loadEnv } from './config.js';
+import { createDatabase, runMigrations } from './db/index.js';
 
-const app = buildApp();
+const env = loadEnv();
+const { db, close } = createDatabase(env.DATABASE_URL);
+
+runMigrations(db);
+
+const app = await buildApp({ env, db });
 let shuttingDown = false;
 
 async function shutdown(signal: NodeJS.Signals) {
@@ -12,7 +18,7 @@ async function shutdown(signal: NodeJS.Signals) {
 
   try {
     await app.close();
-    closeDatabase();
+    close();
     process.exitCode = 0;
   } catch (error) {
     app.log.error(error, 'Graceful shutdown failed');
@@ -24,12 +30,9 @@ process.once('SIGINT', () => void shutdown('SIGINT'));
 process.once('SIGTERM', () => void shutdown('SIGTERM'));
 
 try {
-  await app.listen({
-    port: Number(process.env.PORT ?? 3000),
-    host: process.env.HOST ?? '0.0.0.0',
-  });
+  await app.listen({ port: env.PORT, host: env.HOST });
 } catch (error) {
   app.log.error(error);
-  closeDatabase();
+  close();
   process.exit(1);
 }

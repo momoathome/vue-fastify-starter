@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      # Override before exposing this anywhere real.
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-to-a-32-character-secret}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      NODE_ENV: production
+    volumes:
+      - data:/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  data:
