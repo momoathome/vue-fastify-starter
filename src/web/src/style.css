@@ -2,12 +2,121 @@
 
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f4f5f1;
   color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #c9f55d;
+  color: #171b4d;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 8%) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(rgb(15 23 42 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 23 42 / 4%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.brand-mark {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.5rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #3448f5;
+  color: white;
+  font: 700 0.75rem/1 var(--font-mono);
+  letter-spacing: -0.08em;
+}
+
+.brand-mark::after {
+  position: absolute;
+  right: -0.4rem;
+  bottom: -0.4rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #c9f55d;
+  content: '';
+}
+
+.technical-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.workbench-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.workbench-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: linear-gradient(90deg, #c9f55d 0 8rem, #3448f5 8rem 100%);
+  content: '';
+}
+
+.todo-row {
+  animation: rise 180ms ease-out;
+}
+
+.p-button:not(:disabled) {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.p-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todo-row {
+    animation: none;
+  }
 }
