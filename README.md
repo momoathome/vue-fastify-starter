@@ -28,7 +28,7 @@ npm run dev
 
 Web: `http://localhost:5173` · API: `http://localhost:3000` · API-Doku: `http://localhost:3000/docs`
 
-Optional ein Demo-Konto anlegen (`demo@example.com` / `demo-password-123`):
+Optional ein Demo-Konto anlegen (`admin@example.com` / `password`):
 
 ```bash
 npm run db:seed
@@ -101,6 +101,8 @@ Im Frontend wird daraus eine `ApiError` mit `status`, `code` und `issues` (siehe
 Das Drizzle-Schema liegt unter `src/api/src/db/schema.ts`. Nach Änderungen erzeugt `npm run db:generate` eine neue Migration. Migrationen unter `src/api/drizzle` gehören ins Repository und werden beim Start der API automatisch angewendet.
 
 Die Tabellen `user`, `session`, `account` und `verification` werden von better-auth vorgegeben – beim Upgrade der Bibliothek mit deren Schema abgleichen.
+
+> **Hinweis zu `better-sqlite3`:** better-auth unterstützt nur v12. Ohne den `overrides`-Eintrag in der Root-`package.json` löst `npm upgrade` auf v13 auf und entfernt das Paket dann ganz, um den Peer-Range zu erfüllen – die API startet danach mit `Cannot find package 'better-sqlite3'` nicht mehr.
 
 ### Wechsel auf PostgreSQL
 

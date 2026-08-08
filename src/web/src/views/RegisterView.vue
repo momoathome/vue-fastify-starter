@@ -55,6 +55,7 @@ async function submit() {
         <form class="flex flex-col gap-4" @submit.prevent="submit">
           <InputText
             v-model="name"
+            name="name"
             autocomplete="name"
             placeholder="Name"
             aria-label="Name"
@@ -62,7 +63,8 @@ async function submit() {
           <InputText
             v-model="email"
             type="email"
-            autocomplete="email"
+            name="email"
+            autocomplete="username"
             placeholder="E-Mail"
             aria-label="E-Mail"
           />
@@ -73,7 +75,7 @@ async function submit() {
             class="w-full"
             placeholder="Passwort (mind. 8 Zeichen)"
             aria-label="Passwort"
-            autocomplete="new-password"
+            :input-props="{ name: 'password', autocomplete: 'new-password' }"
           />
 
           <Message v-if="error" severity="error">{{ error }}</Message>

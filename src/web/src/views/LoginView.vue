@@ -55,7 +55,8 @@ async function submit() {
           <InputText
             v-model="email"
             type="email"
-            autocomplete="email"
+            name="email"
+            autocomplete="username"
             placeholder="E-Mail"
             aria-label="E-Mail"
           />
@@ -67,7 +68,10 @@ async function submit() {
             class="w-full"
             placeholder="Passwort"
             aria-label="Passwort"
-            autocomplete="current-password"
+            :input-props="{
+              name: 'password',
+              autocomplete: 'current-password',
+            }"
           />
 
           <Message v-if="error" severity="error">{{ error }}</Message>
