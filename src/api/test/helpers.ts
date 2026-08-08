@@ -8,16 +8,27 @@ export interface TestContext {
   close: () => Promise<void>;
 }
 
+export interface CreateTestAppOptions {
+  /** Serve a built frontend from this directory, as production does. */
+  webRoot?: string;
+}
+
 /**
  * Builds an app backed by a fresh in-memory database, so each test file is
  * fully isolated and nothing touches the developer's `data.db`.
  */
-export async function createTestApp(): Promise<TestContext> {
+export async function createTestApp({
+  webRoot,
+}: CreateTestAppOptions = {}): Promise<TestContext> {
   const env = loadEnv({
     NODE_ENV: 'test',
     DATABASE_URL: ':memory:',
     AUTH_SECRET: 'test-secret-that-is-at-least-32-chars-long',
     LOG_LEVEL: 'silent',
+    // Same-origin, as when the API serves the frontend itself.
+    ...(webRoot
+      ? { WEB_ROOT: webRoot, WEB_ORIGIN: 'http://localhost:3000' }
+      : {}),
   });
 
   const { db, close } = createDatabase(env.DATABASE_URL);

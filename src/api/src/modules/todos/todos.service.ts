@@ -76,5 +76,3 @@ export function createTodosService(db: Database) {
     },
   };
 }
-
-export type TodosService = ReturnType<typeof createTodosService>;

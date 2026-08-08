@@ -1,4 +1,3 @@
-import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
@@ -17,6 +16,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { todosRoutes } from './modules/todos/todos.routes.js';
 import { authPlugin } from './plugins/auth.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
+import { staticPlugin } from './plugins/static.js';
 import type { FastifyZodInstance } from './types.js';
 
 export interface BuildAppOptions {
@@ -40,7 +40,7 @@ export async function buildApp({
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  registerErrorHandler(app);
+  registerErrorHandler(app, { spaFallback: Boolean(env.WEB_ROOT) });
 
   app.decorate('db', db);
 
@@ -48,8 +48,6 @@ export async function buildApp({
     origin: env.WEB_ORIGIN,
     credentials: true,
   });
-  await app.register(cookie);
-
   await app.register(swagger, {
     openapi: {
       info: {
@@ -65,6 +63,16 @@ export async function buildApp({
 
   await app.register(healthRoutes);
   await app.register(todosRoutes);
+
+  // Last, so the API routes above always win over a file of the same name.
+  if (env.WEB_ROOT) {
+    await app.register(
+      staticPlugin(env.WEB_ROOT, {
+        webOrigin: env.WEB_ORIGIN,
+        authUrl: env.AUTH_URL,
+      }),
+    );
+  }
 
   return app;
 }

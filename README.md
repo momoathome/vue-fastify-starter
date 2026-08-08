@@ -8,8 +8,9 @@ Wiederverwendbares TypeScript-Monorepo mit Vue 3, Vite, Tailwind CSS und PrimeVu
 - **Typsichere Routen** – `fastify-type-provider-zod` leitet Body-, Params- und Response-Typen direkt aus den geteilten Schemas ab.
 - **OpenAPI** – automatisch aus denselben Schemas erzeugt, Swagger UI unter `/docs`.
 - **Tests** – Vitest mit Fastify `.inject()` gegen eine In-Memory-Datenbank, inklusive Ownership- und Fehlerfällen.
-- **Einheitliche Fehler** – jede Fehlerantwort hat die Form `{ error: { code, message, issues? } }`.
+- **Einheitliche Fehler** – Anwendungsrouten antworten mit `{ error: { code, message, issues? } }`; `/api/auth/*` behält das von better-auth erwartete Format.
 - **Env-Validation** – `.env` wird beim Start gegen ein Zod-Schema geprüft; fehlende Werte brechen sofort ab.
+- **Single-Container-Deployment** – ist `WEB_ROOT` gesetzt, liefert die API das gebaute Frontend inklusive History-Fallback selbst aus; kein Reverse-Proxy nötig.
 - **CI & Docker** – GitHub Actions für `npm run check`, Multi-Stage-Dockerfile und Compose-Setup.
 
 ## Neues Projekt starten
@@ -75,9 +76,11 @@ npm run db:studio     # Drizzle Studio zum Betrachten der Daten
 
 Die API liest die Root-Datei `.env`; alle Werte sind in `.env.example` dokumentiert und werden in `src/api/src/config.ts` validiert. `AUTH_SECRET` ist Pflicht und muss mindestens 32 Zeichen haben. `.env` und lokale SQLite-Dateien werden nicht committed.
 
+Relative `WEB_ROOT`-Pfade werden vom Repository-Root aus aufgelöst.
+
 ## Fehlerformat
 
-Alle Fehler verlassen die API in derselben Form, sodass das Frontend genau einen Pfad braucht:
+Fehler der Anwendungsrouten verlassen die API in derselben Form, sodass das Frontend genau einen Pfad braucht. Die von better-auth verwalteten Routen unter `/api/auth/*` behalten dessen eigenes Fehlerformat, damit der offizielle Client sie verarbeiten kann.
 
 ```json
 {
@@ -111,10 +114,13 @@ Der Starter nutzt SQLite, damit er ohne Infrastruktur läuft. Für Postgres sind
 ## Deployment
 
 ```bash
-docker compose up --build
+AUTH_SECRET=$(node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))") \
+  docker compose up --build
 ```
 
-Das Image baut alle Workspaces und startet die API; das Frontend liegt als statisches Bundle in `src/web/dist` und wird üblicherweise von einem Reverse Proxy ausgeliefert. `AUTH_SECRET` und `WEB_ORIGIN` müssen für den produktiven Betrieb gesetzt werden.
+Frontend und API liegen danach gemeinsam auf `http://localhost:3000`; ein Reverse Proxy ist nicht nötig. Das Image setzt dafür `WEB_ROOT` auf das gebaute Bundle: die API liefert die statischen Dateien aus und schreibt unbekannte GET-Pfade auf `index.html` um, damit Deep Links im History-Modus funktionieren. `/api`, `/docs` und `/health` bleiben davon ausgenommen und antworten weiterhin mit JSON-404s.
+
+`AUTH_SECRET` muss im produktiven Betrieb gesetzt werden. Soll das Frontend getrennt laufen (CDN oder eigener Proxy), bleibt `WEB_ROOT` leer und `WEB_ORIGIN` zeigt auf dessen Origin – danach richtet sich die CORS-Konfiguration.
 
 ## Vor dem ersten Commit
 

@@ -37,12 +37,13 @@ RUN npm ci --omit=dev --workspace @vue-fastify-starter/api --include-workspace-r
 COPY --from=build /app/src/shared/dist ./src/shared/dist
 COPY --from=build /app/src/api/dist ./src/api/dist
 COPY --from=build /app/src/api/drizzle ./src/api/drizzle
-# Static frontend, served by whatever reverse proxy sits in front of the API.
+# Static frontend, served by the API itself via WEB_ROOT below.
 COPY --from=build /app/src/web/dist ./src/web/dist
 
 ENV HOST=0.0.0.0 \
     PORT=3000 \
-    DATABASE_URL=/data/data.db
+    DATABASE_URL=/data/data.db \
+    WEB_ROOT=/app/src/web/dist
 
 # The volume must be writable by the unprivileged user the process runs as.
 RUN mkdir -p /data && chown -R node:node /data /app

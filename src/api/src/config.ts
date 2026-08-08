@@ -12,6 +12,12 @@ const envSchema = z.object({
   AUTH_URL: z.url().default('http://localhost:3000'),
   /** Signs session cookies. Must be set explicitly in production. */
   AUTH_SECRET: z.string().min(32),
+  /**
+   * Directory with the built frontend. When set, the API also serves the SPA,
+   * so a single container needs no reverse proxy in front of it. Unset in dev,
+   * where Vite serves the frontend and proxies `/api` here.
+   */
+  WEB_ROOT: z.string().optional(),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),

@@ -7,7 +7,7 @@
     "src/*"
   ],
   "scripts": {
-    "dev": "npm run build -w @vue-fastify-starter/shared && concurrently -n api,web -c yellow,cyan \"npm run dev -w @vue-fastify-starter/api\" \"npm run dev -w @vue-fastify-starter/web\"",
+    "dev": "npm run build -w @vue-fastify-starter/shared && concurrently -n shared,api,web -c green,yellow,cyan \"npm run dev -w @vue-fastify-starter/shared\" \"npm run dev -w @vue-fastify-starter/api\" \"npm run dev -w @vue-fastify-starter/web\"",
     "build": "npm run build -w @vue-fastify-starter/shared && npm run build -w @vue-fastify-starter/api && npm run build -w @vue-fastify-starter/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
